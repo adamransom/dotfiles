@@ -160,27 +160,32 @@ vim.keymap.set("x", "<TAB>", "<Plug>(neosnippet_expand_target)")
 -- }}}
 
 -- lsp {{{
-local lsp = require("lspconfig")
-
-lsp.solargraph.setup({
+vim.lsp.config('solargraph', {
   cmd = { 'bundle', 'exec', 'solargraph', 'stdio' }
 })
-lsp.ts_ls.setup({
+vim.lsp.enable('solargraph')
+
+vim.lsp.config('ts_ls', {
   on_attach = function(client, bufnr)
     client.server_capabilities.semanticTokensProvider = nil
   end,
-  -- handlers = {
-  --   ["textDocument/publishDiagnostics"] = function() end,
-  -- },
+  settings = {
+    diagnostics = {
+      ignoredCodes = { 6133 }
+    }
+  }
 })
-lsp.eslint.setup({
-  on_attach = function(client, bufnr)
-    client.server_capabilities.documentFormattingProvider = true
-  end,
+vim.lsp.enable('ts_ls')
+
+vim.lsp.config('eslint', {
   flags = {
     allow_incremental_sync = false,
   },
+  on_attach = function(client, bufnr)
+    client.server_capabilities.codeActionProvider = nil
+  end,
 })
+vim.lsp.enable('eslint')
 
 vim.api.nvim_create_autocmd('LspAttach', {
   group = vimrc,
@@ -205,7 +210,7 @@ vim.keymap.set("n", "ge", vim.diagnostic.open_float)
 vim.keymap.set("n", "<Leader>qf", vim.diagnostic.setqflist)
 vim.keymap.set({ "n", "i" }, "<C-k>", vim.lsp.buf.signature_help)
 vim.keymap.set("n", "<Leader>f", function()
-  vim.lsp.buf.format { async = true }
+  vim.lsp.buf.format { async = true, filter = function(client) return client.name ~= "ts_ls" end }
 end)
 -- }}}
 

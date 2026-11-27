@@ -30,6 +30,26 @@ abbr Storybook story
 
   export default meta;
 
+snippet screen
+abbr Storybook screen
+  import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
+
+  import { ${1:`substitute(expand("%:t"), '\v(\w+)(-|\.stories\.tsx)', '\u\1', 'g')`} } from "./${2:`substitute(expand("%:t"), '.stories.tsx', '', 'g')`}";
+
+  const meta = {
+    component: $1,
+    title: "Screens/$1",
+    parameters: {
+      layout: "fullscreen",
+    },
+  } satisfies Meta<typeof $1>;
+
+  type Story = StoryObj<typeof meta>;
+
+  export const Default = {} satisfies Story;
+
+  export default meta;
+
 snippet spec
 abbr React Testing Library spec
   import { render } from "spec/javascript/support/react-testing-library";
